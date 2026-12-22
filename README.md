@@ -1,24 +1,44 @@
 # ChatGPT Limit Ring
 
-Белое кольцо вокруг значка ChatGPT в панели задач Windows 11 показывает, сколько осталось от основного лимита Codex. Дуга начинается сверху и идёт по часовой стрелке. Чем короче белая часть, тем меньше остаток. Полупрозрачная дорожка показывает израсходованную долю.
+See how much of your primary Codex quota is left at a glance. A thin white arc wraps around the existing ChatGPT icon on the Windows 11 taskbar.
 
-| На панели задач · 44 × 48 пикселей | Тот же снимок · увеличение в 4 раза |
+| On the taskbar (44 × 48 pixels) | Same screenshot, enlarged 4× |
 |:---:|:---:|
-| <img src="docs/ChatGPT-ring.png" width="44" height="48" alt="Значок ChatGPT с белой дугой на панели задач"> | <img src="docs/ChatGPT-ring.png" width="176" height="192" alt="Увеличенный фрагмент той же кнопки с кольцом"> |
+| <img src="docs/ChatGPT-ring.png" width="44" height="48" alt="ChatGPT taskbar icon with a white arc showing the remaining quota"> | <img src="docs/ChatGPT-ring.png" width="176" height="192" alt="Enlarged view of the same icon and quota ring"> |
 
-Индикатор следует за значком на каждом мониторе и пропускает действия мыши к кнопке. Если панель перекрыта или данные недоступны, кольцо скрывается. Второго значка в панели задач нет.
+The white arc starts at 12 o’clock and runs clockwise. It gets shorter as you use your quota. The faint part of the ring shows how much you’ve used.
 
-## Сборка и запуск
+The ring follows the icon on each monitor. Clicks, right-clicks, and hover actions still reach the taskbar button. The ring hides when the button is covered or usage data is unavailable.
 
-Понадобятся Windows 11 x64, .NET Framework 4.8 или новее в ветке 4.x и установленное приложение ChatGPT из пакета `OpenAI.Codex` с активным входом. Для сборки используется встроенный компилятор .NET Framework.
+## Build and run
 
-1. Скачайте исходники и распакуйте их в доступную для записи папку. Запустите `Build.cmd`.
-2. Для разового запуска откройте ChatGPT и запустите `ChatGPTLimitRing.exe`. Для автоматического запуска вместе с приложением выполните `Enable.exe`. Он создаёт задачу текущего пользователя в планировщике Windows.
-3. Для остановки до следующего запуска приложения используйте `Stop.exe`, для перезапуска — `Restart.exe`. При полном выходе из ChatGPT индикатор завершится сам. Сворачивание в трей оставляет приложение запущенным.
-4. Перед удалением или переносом папки запустите `Disable.exe`. Он удалит задачу и остановит индикатор. После этого папку можно удалить.
+You’ll need Windows 11 x64, .NET Framework 4.8 or a later 4.x release, and the ChatGPT desktop app from the `OpenAI.Codex` package. Sign in to ChatGPT before running the utility.
 
-## Данные и проверки
+Download the source, extract it to a folder you can write to, and run `Build.cmd`. The script uses the compiler included with .NET Framework.
 
-Утилита получает остаток для `codex.primary` через встроенный app-server. Она принимает уведомления об изменениях и повторяет чтение каждые 45 секунд. Запросы к модели не отправляются. Автозапуск зависит от события 201 в журнале `Microsoft-Windows-AppModel-Runtime/Admin`, а позиционирование — от доступности кнопки приложения в Windows UI Automation.
+| What you want to do | What to run |
+|---|---|
+| Start the ring once | Open ChatGPT, then run `ChatGPTLimitRing.exe`. |
+| Start the ring automatically with ChatGPT | Run `Enable.exe`. It creates a task for the current user in Windows Task Scheduler. |
+| Stop the ring until the next ChatGPT launch | Run `Stop.exe`. |
+| Restart the ring | Run `Restart.exe` while ChatGPT is running. |
+| Turn off automatic startup and stop the ring | Run `Disable.exe`. It removes the scheduled task. Do this before moving or deleting the folder. |
 
-`Test.cmd` проверяет расчёт остатка и отрисовку на искусственных данных. Для работающей утилиты в `src/checks` есть дополнительные сценарии PowerShell. `HitTest.ps1` проверяет прохождение событий мыши без кликов, а `Measure.ps1` измеряет нагрузку. Эти сценарии вызывают `--status`, который записывает локальный `status.json` с текущим показанием и техническими данными. Git игнорирует этот файл.
+The ring closes when you fully quit ChatGPT. Minimizing ChatGPT to the system tray keeps the app and the ring running.
+
+## How it works
+
+The utility reads the primary Codex rate limit window (`codex.primary`) from the bundled app server. It listens for updates and checks again every 45 seconds. It sends no requests to a model.
+
+Automatic startup relies on event 201 in the `Microsoft-Windows-AppModel-Runtime/Admin` log. To position the ring, Windows UI Automation must expose the ChatGPT taskbar button.
+
+## Tests and diagnostics
+
+Run `Test.cmd` to check quota calculations and rendering with simulated data.
+
+While the ring is running, you can also use two PowerShell scripts in `src/checks`.
+
+- `HitTest.ps1` checks whether mouse input passes through the ring without sending any clicks.
+- `Measure.ps1` measures CPU and memory use for the ring and its child processes.
+
+Both scripts call `--status`, which writes the current quota reading and diagnostic details to a local `status.json` file. Git ignores this file.

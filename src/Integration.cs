@@ -43,7 +43,7 @@ internal static class Integration
 #else
             if (!File.Exists(exe)) return 1;
             dynamic d = service.NewTask(0);
-            d.RegistrationInfo.Description = Prefix + "Кольцо остатка лимита на панели задач при запуске ChatGPT.";
+            d.RegistrationInfo.Description = Prefix + "Show the remaining Codex quota around the ChatGPT taskbar icon when ChatGPT starts.";
             d.Principal.UserId = user;
             d.Principal.LogonType = 3; // TASK_LOGON_INTERACTIVE_TOKEN
             d.Principal.RunLevel = 0;
