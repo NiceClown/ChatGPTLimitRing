@@ -1,0 +1,37 @@
+# Build products
+*.exe
+*.dll
+*.pdb
+*.obj
+*.zip
+bin/
+obj/
+out/
+build/
+.vs/
+*.user
+*.suo
+
+# Local state and captures
+*.json
+*.jsonl
+*.log
+*.tmp
+*.bak
+*.dmp
+*.png
+!docs/ChatGPT-ring.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.mp4
+_work/
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.p12
+Thumbs.db
+Desktop.ini
